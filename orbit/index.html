@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit | Privacy-First Productivity</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div id="onboarding-modal" class="modal active">
+        <div class="modal-content">
+            <h2>Welcome to Orbit</h2>
+            <p>Your private productivity command center.</p>
+            <form id="onboarding-form">
+                <div class="avatar-upload" role="group" aria-label="Profile Picture Upload">
+                    <div class="avatar-preview" id="avatar-preview-area">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <label for="avatar-input" class="btn-secondary" tabindex="0" role="button" aria-label="Choose profile image">Upload Photo</label>
+                    <input type="file" id="avatar-input" accept="image/*" hidden>
+                </div>
+                <label for="username-input" class="sr-only">Your Name</label>
+                <input type="text" id="username-input" placeholder="What should we call you?" required minlength="2">
+                <button type="submit" class="btn-primary">Launch Dashboard</button>
+            </form>
+            <p class="small-text">Data is stored locally in your browser (IndexedDB). No sign-up required.</p>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <aside class="sidebar">
+            <div class="profile-section">
+                <img id="sidebar-avatar" src="" alt="Profile">
+                <h3 id="sidebar-name">User</h3>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+                <button class="nav-btn" data-view="tracker"><i class="fa-solid fa-video"></i> Focus Mode</button>
+                <button class="nav-btn" data-view="settings"><i class="fa-solid fa-cog"></i> Settings</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            
+            <section id="view-dashboard" class="view active">
+                <header>
+                    <h1>Overview</h1>
+                    <div class="header-actions">
+                        <button id="generate-demo-data" class="btn-text">Generate Demo Data</button>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="card">
+                        <h4>Today's Focus</h4>
+                        <span class="big-number" id="daily-total">0h 0m</span>
+                    </div>
+                    <div class="card">
+                        <h4>Goal Progress</h4>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="goal-progress" style="width: 0%"></div>
+                        </div>
+                        <span class="small-text">Target: Master Full Stack (1000h)</span>
+                    </div>
+                    <div class="card">
+                        <h4>Top Category</h4>
+                        <span class="big-number" id="top-category">-</span>
+                    </div>
+                </div>
+
+                <div class="card chart-section">
+                    <h3>Activity Distribution</h3>
+                    <div id="category-chart" class="bar-chart"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Consistency (Last 30 Days)</h3>
+                    <div id="contribution-grid" class="contribution-grid"></div>
+                </div>
+            </section>
+
+            <section id="view-tracker" class="view hidden">
+                <header>
+                    <h1>Focus Session</h1>
+                </header>
+
+                <div class="tracker-interface">
+                    <div class="timer-display" id="main-timer">00:00:00</div>
+                    
+                    <div class="video-container">
+                        <video id="screen-preview" autoplay muted></video>
+                        <div id="video-placeholder">
+                            <i class="fa-solid fa-desktop"></i>
+                            <p>Ready to focus?</p>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button id="btn-start-capture" class="btn-primary" aria-label="Start Screen Recording"><i class="fa-solid fa-play"></i> Start Session</button>
+                        <button id="btn-stop-capture" class="btn-danger hidden" aria-label="Stop Screen Recording"><i class="fa-solid fa-stop"></i> Stop & Save</button>
+                        
+                        <div class="pomodoro-controls">
+                            <label class="switch">
+                                <input type="checkbox" id="pomodoro-toggle">
+                                <span class="slider"></span>
+                            </label>
+                            <span>Pomodoro (25m)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="privacy-note">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <small>Recording happens locally. No video is uploaded to any server.</small>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-settings" class="view hidden">
+                <h2>Data & Privacy</h2>
+                <div class="card">
+                    <h3>Your Data</h3>
+                    <p>All data is stored in your browser's IndexedDB.</p>
+                    <div class="btn-group">
+                        <button id="btn-export" class="btn-secondary">Export Data (JSON)</button>
+                        <button id="btn-delete-all" class="btn-danger">Delete All Data</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>AI Integration (Optional)</h3>
+                    <p>Enter your API Endpoint to enable weekly AI summaries.</p>
+                    <input type="text" id="api-endpoint" placeholder="http://localhost:3000/api/ai-summary">
+                    <button id="btn-test-ai" class="btn-secondary">Get AI Analysis</button>
+                    <div id="ai-result" class="ai-output hidden"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="save-modal">
+        <form method="dialog">
+            <h3>Session Complete</h3>
+            <p>Duration: <span id="save-duration"></span></p>
+            
+            <label for="session-tag">Tag this session:</label>
+            <select id="session-tag">
+                <option value="Coding">Coding</option>
+                <option value="Study">Study</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Browsing">Browsing</option>
+            </select>
+
+            <div class="modal-actions">
+                <button id="confirm-save" value="save" class="btn-primary">Save to Log</button>
+                <button value="cancel" class="btn-text">Discard</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
